@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panda_Claw Code Scrambler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>body { background-color: #040814; color: white; font-family: 'Rajdhani', sans-serif; }</style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-8">
+
+    <div class="w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-2xl p-8 shadow-2xl shadow-red-900/20">
+        <h1 class="text-3xl font-black font-['Orbitron'] text-red-500 mb-2 text-center">PANDA_CLAW ANTI-CHEAT ENCODER</h1>
+        <p class="text-slate-400 text-center mb-8">Paste your readable JavaScript below to safely scramble it.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <div class="flex flex-col">
+                <div class="flex items-center h-8 mb-2">
+                    <label class="text-xs font-bold uppercase tracking-widest text-slate-400">1. Paste Raw Game JavaScript Here</label>
+                </div>
+                <textarea id="rawCode" class="w-full h-64 bg-slate-950 border border-slate-700 text-green-400 font-mono text-xs p-4 rounded-xl focus:outline-none focus:border-red-500" placeholder="// Paste everything INSIDE your <script> tags here..."></textarea>
+            </div>
+
+            <div class="flex flex-col">
+                <div class="flex justify-between items-center h-8 mb-2">
+                    <label class="text-xs font-bold uppercase tracking-widest text-slate-400">3. Copy Scrambled Output</label>
+                    <button onclick="copyOutput()" id="copyBtn" class="text-[10px] font-bold uppercase tracking-widest bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-md border border-slate-600 transition-all active:scale-95">
+                        Copy
+                    </button>
+                </div>
+                <textarea id="scrambledCode" class="w-full h-64 bg-slate-950 border border-slate-700 text-red-400 font-mono text-xs p-4 rounded-xl focus:outline-none focus:border-red-500" readonly placeholder="Your obfuscated code will appear here..."></textarea>
+            </div>
+            
+        </div>
+
+        <div class="flex justify-center mt-8">
+            <button onclick="scrambleCode()" class="bg-red-600 hover:bg-red-500 text-white font-['Orbitron'] font-bold uppercase tracking-widest px-12 py-4 rounded-xl shadow-[0_0_20px_rgba(239,59,58,0.5)] transition-all hover:scale-105">
+                2. INITIATE SCRAMBLE
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function scrambleCode() {
+            const raw = document.getElementById('rawCode').value.trim();
+            if (!raw) {
+                alert("Please paste your code first!");
+                return;
+            }
+
+            try {
+                // Encode the raw text to Base64 safely handling special characters
+                const b64 = btoa(unescape(encodeURIComponent(raw)));
+                
+                // Create a mangled execution wrapper that hides the "eval" and "atob" calls
+                const scrambled = `const _0x4b2a=['\\x61\\x74\\x6f\\x62','\\x65\\x76\\x61\\x6c'];window[_0x4b2a[1]](decodeURIComponent(escape(window[_0x4b2a[0]]('${b64}'))));`;
+                
+                document.getElementById('scrambledCode').value = scrambled;
+            } catch (e) {
+                alert("Error scrambling code. Check your input.");
+            }
+        }
+
+        async function copyOutput() {
+            const outputText = document.getElementById('scrambledCode').value;
+            const copyBtn = document.getElementById('copyBtn');
+
+            if (!outputText) {
+                alert("There's nothing to copy yet! Please scramble your code first.");
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(outputText);
+                
+                // Visual feedback
+                copyBtn.innerText = "COPIED!";
+                copyBtn.classList.remove("text-slate-300", "border-slate-600");
+                copyBtn.classList.add("text-green-400", "border-green-500", "bg-slate-800");
+                
+                // Reset button after 2 seconds
+                setTimeout(() => {
+                    copyBtn.innerText = "Copy";
+                    copyBtn.classList.remove("text-green-400", "border-green-500", "bg-slate-800");
+                    copyBtn.classList.add("text-slate-300", "border-slate-600");
+                }, 2000);
+            } catch (err) {
+                alert("Failed to copy code. Your browser might not support this feature.");
+            }
+        }
+    </script>
+</body>
+</html>
